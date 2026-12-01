@@ -3,14 +3,12 @@ package com.portfolio.yash.service;
 import com.portfolio.yash.dto.SocialLinksDto;
 import com.portfolio.yash.entity.SocialLinks;
 import com.portfolio.yash.repository.SocialLinksRepository;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,7 +16,6 @@ public class SocialLinksService {
 
     private final SocialLinksRepository repository;
 
-    // Get social links - Cache the result
     @Cacheable(value = "socialLinks", key = "'all'")
     public SocialLinksDto get() {
 
@@ -31,14 +28,11 @@ public class SocialLinksService {
         return toDto(links);
     }
 
-    // Update social links - Clear cache
     @CacheEvict(value = "socialLinks", allEntries = true)
     public SocialLinksDto update(SocialLinksDto dto) {
 
-        SocialLinks links = repository.findAll()
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Social links not found"));
+        SocialLinks links = repository.findFirstByOrderByIdAsc()
+                .orElseGet(SocialLinks::new);
 
         links.setGithubUrl(dto.getGithubUrl());
         links.setLinkedinUrl(dto.getLinkedinUrl());
@@ -59,11 +53,5 @@ public class SocialLinksService {
         dto.setCodolioUrl(links.getCodolioUrl());
 
         return dto;
-    }
-
-    public interface SocialLinksRepository
-            extends JpaRepository<SocialLinks, Long> {
-
-        Optional<SocialLinks> findFirstByOrderByIdAsc();
     }
 }

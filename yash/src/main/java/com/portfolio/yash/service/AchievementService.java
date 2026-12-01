@@ -9,7 +9,9 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +27,7 @@ public class AchievementService {
         return repository.findAll()
                 .stream()
                 .map(this::toDto)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Cacheable(value = "achievements", key = "'featured'")
@@ -37,7 +39,7 @@ public class AchievementService {
                 .stream()
                 .limit(3)
                 .map(this::toDto)
-                .toList();
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     @CacheEvict(value = "achievements", allEntries = true)

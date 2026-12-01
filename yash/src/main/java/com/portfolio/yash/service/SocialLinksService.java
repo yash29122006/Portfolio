@@ -7,7 +7,10 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -21,10 +24,9 @@ public class SocialLinksService {
 
         System.out.println("Fetching social links from PostgreSQL...");
 
-        SocialLinks links = repository.findAll()
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Social links not found"));
+        SocialLinks links = repository.findFirstByOrderByIdAsc()
+                .orElseThrow(() ->
+                        new RuntimeException("Social links not found"));
 
         return toDto(links);
     }
@@ -36,7 +38,7 @@ public class SocialLinksService {
         SocialLinks links = repository.findAll()
                 .stream()
                 .findFirst()
-                .orElseGet(SocialLinks::new);
+                .orElseThrow(() -> new RuntimeException("Social links not found"));
 
         links.setGithubUrl(dto.getGithubUrl());
         links.setLinkedinUrl(dto.getLinkedinUrl());
@@ -57,5 +59,11 @@ public class SocialLinksService {
         dto.setCodolioUrl(links.getCodolioUrl());
 
         return dto;
+    }
+
+    public interface SocialLinksRepository
+            extends JpaRepository<SocialLinks, Long> {
+
+        Optional<SocialLinks> findFirstByOrderByIdAsc();
     }
 }

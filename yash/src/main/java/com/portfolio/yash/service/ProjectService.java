@@ -3,7 +3,11 @@ package com.portfolio.yash.service;
 import com.portfolio.yash.dto.ProjectDto;
 import com.portfolio.yash.entity.Project;
 import com.portfolio.yash.repository.ProjectRepository;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,14 +18,24 @@ public class ProjectService {
 
     private final ProjectRepository repository;
 
+    // Get all projects - Cache the result
+    @Cacheable(value = "projects", key = "'all'")
     public List<ProjectDto> getAll() {
+
+        System.out.println("Fetching all projects from PostgreSQL...");
+
         return repository.findAll()
                 .stream()
                 .map(this::toDto)
                 .toList();
     }
 
+    // Get featured projects - Cache the result separately
+    @Cacheable(value = "projects", key = "'featured'")
     public List<ProjectDto> getFeatured() {
+
+        System.out.println("Fetching featured projects from PostgreSQL...");
+
         return repository.findByFeaturedTrueOrderByCreatedAtDesc()
                 .stream()
                 .limit(3)
@@ -29,7 +43,10 @@ public class ProjectService {
                 .toList();
     }
 
+    // Create project - Clear cache
+    @CacheEvict(value = "projects", allEntries = true)
     public ProjectDto create(ProjectDto dto) {
+
         Project project = new Project();
 
         project.setName(dto.getName());
@@ -42,7 +59,10 @@ public class ProjectService {
         return toDto(repository.save(project));
     }
 
+    // Update project - Clear cache
+    @CacheEvict(value = "projects", allEntries = true)
     public ProjectDto update(Long id, ProjectDto dto) {
+
         Project project = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Project not found"));
 
@@ -56,11 +76,15 @@ public class ProjectService {
         return toDto(repository.save(project));
     }
 
+    // Delete project - Clear cache
+    @CacheEvict(value = "projects", allEntries = true)
     public void delete(Long id) {
+
         repository.deleteById(id);
     }
 
     private ProjectDto toDto(Project project) {
+
         ProjectDto dto = new ProjectDto();
 
         dto.setId(project.getId());

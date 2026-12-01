@@ -4,6 +4,9 @@ import com.portfolio.yash.dto.CertificationDto;
 import com.portfolio.yash.entity.Certification;
 import com.portfolio.yash.repository.CertificationRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,14 +17,22 @@ public class CertificationService {
 
     private final CertificationRepository repository;
 
+    @Cacheable(value = "certifications", key = "'all'")
     public List<CertificationDto> getAll() {
+
+        System.out.println("Fetching certifications from PostgreSQL...");
+
         return repository.findAll()
                 .stream()
                 .map(this::toDto)
                 .toList();
     }
 
+    @Cacheable(value = "certifications", key = "'featured'")
     public List<CertificationDto> getFeatured() {
+
+        System.out.println("Fetching featured certifications from PostgreSQL...");
+
         return repository.findByFeaturedTrueOrderByCreatedAtDesc()
                 .stream()
                 .limit(3)
@@ -29,7 +40,9 @@ public class CertificationService {
                 .toList();
     }
 
+    @CacheEvict(value = "certifications", allEntries = true)
     public CertificationDto create(CertificationDto dto) {
+
         Certification certification = new Certification();
 
         certification.setName(dto.getName());
@@ -40,7 +53,9 @@ public class CertificationService {
         return toDto(repository.save(certification));
     }
 
+    @CacheEvict(value = "certifications", allEntries = true)
     public CertificationDto update(Long id, CertificationDto dto) {
+
         Certification certification = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Certification not found"));
 
@@ -52,11 +67,14 @@ public class CertificationService {
         return toDto(repository.save(certification));
     }
 
+    @CacheEvict(value = "certifications", allEntries = true)
     public void delete(Long id) {
+
         repository.deleteById(id);
     }
 
     private CertificationDto toDto(Certification certification) {
+
         CertificationDto dto = new CertificationDto();
 
         dto.setId(certification.getId());

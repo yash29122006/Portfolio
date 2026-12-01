@@ -4,6 +4,9 @@ import com.portfolio.yash.dto.SkillDto;
 import com.portfolio.yash.entity.Skill;
 import com.portfolio.yash.repository.SkillRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,14 +17,22 @@ public class SkillService {
 
     private final SkillRepository repository;
 
+    // Get all skills - Cache the result
+    @Cacheable(value = "skills", key = "'all'")
     public List<SkillDto> getAll() {
+
+        System.out.println("Fetching skills from PostgreSQL...");
+
         return repository.findAll()
                 .stream()
                 .map(this::toDto)
                 .toList();
     }
 
+    // Create skill - Clear cache
+    @CacheEvict(value = "skills", allEntries = true)
     public SkillDto create(SkillDto dto) {
+
         Skill skill = new Skill();
 
         skill.setName(dto.getName());
@@ -30,7 +41,10 @@ public class SkillService {
         return toDto(repository.save(skill));
     }
 
+    // Update skill - Clear cache
+    @CacheEvict(value = "skills", allEntries = true)
     public SkillDto update(Long id, SkillDto dto) {
+
         Skill skill = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Skill not found"));
 
@@ -40,11 +54,15 @@ public class SkillService {
         return toDto(repository.save(skill));
     }
 
+    // Delete skill - Clear cache
+    @CacheEvict(value = "skills", allEntries = true)
     public void delete(Long id) {
+
         repository.deleteById(id);
     }
 
     private SkillDto toDto(Skill skill) {
+
         SkillDto dto = new SkillDto();
 
         dto.setId(skill.getId());

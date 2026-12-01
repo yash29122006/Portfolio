@@ -123,6 +123,7 @@ public class SecurityConfig {
         configuration.setAllowedOriginPatterns(
                 List.of(
                         "http://localhost:4200",
+                        "https://portfolio-p2plearn.vercel.app",
                         "https://*.vercel.app"
                 )
         );

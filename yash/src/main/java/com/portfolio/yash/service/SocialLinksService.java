@@ -4,6 +4,9 @@ import com.portfolio.yash.dto.SocialLinksDto;
 import com.portfolio.yash.entity.SocialLinks;
 import com.portfolio.yash.repository.SocialLinksRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,7 +15,12 @@ public class SocialLinksService {
 
     private final SocialLinksRepository repository;
 
+    // Get social links - Cache the result
+    @Cacheable(value = "socialLinks", key = "'all'")
     public SocialLinksDto get() {
+
+        System.out.println("Fetching social links from PostgreSQL...");
+
         SocialLinks links = repository.findAll()
                 .stream()
                 .findFirst()
@@ -21,7 +29,10 @@ public class SocialLinksService {
         return toDto(links);
     }
 
+    // Update social links - Clear cache
+    @CacheEvict(value = "socialLinks", allEntries = true)
     public SocialLinksDto update(SocialLinksDto dto) {
+
         SocialLinks links = repository.findAll()
                 .stream()
                 .findFirst()
@@ -36,6 +47,7 @@ public class SocialLinksService {
     }
 
     private SocialLinksDto toDto(SocialLinks links) {
+
         SocialLinksDto dto = new SocialLinksDto();
 
         dto.setId(links.getId());

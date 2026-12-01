@@ -4,6 +4,9 @@ import com.portfolio.yash.dto.AcademicDetailDto;
 import com.portfolio.yash.entity.AcademicDetail;
 import com.portfolio.yash.repository.AcademicDetailRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,14 +17,20 @@ public class AcademicDetailService {
 
     private final AcademicDetailRepository repository;
 
+    @Cacheable(value = "academicDetails", key = "'all'")
     public List<AcademicDetailDto> getAll() {
+
+        System.out.println("Fetching academic details from PostgreSQL...");
+
         return repository.findAll()
                 .stream()
                 .map(this::toDto)
                 .toList();
     }
 
+    @CacheEvict(value = "academicDetails", allEntries = true)
     public AcademicDetailDto create(AcademicDetailDto dto) {
+
         AcademicDetail academic = new AcademicDetail();
 
         academic.setInstitutionName(dto.getInstitutionName());
@@ -32,7 +41,9 @@ public class AcademicDetailService {
         return toDto(repository.save(academic));
     }
 
+    @CacheEvict(value = "academicDetails", allEntries = true)
     public AcademicDetailDto update(Long id, AcademicDetailDto dto) {
+
         AcademicDetail academic = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Academic detail not found"));
 
@@ -44,11 +55,14 @@ public class AcademicDetailService {
         return toDto(repository.save(academic));
     }
 
+    @CacheEvict(value = "academicDetails", allEntries = true)
     public void delete(Long id) {
+
         repository.deleteById(id);
     }
 
     private AcademicDetailDto toDto(AcademicDetail academic) {
+
         AcademicDetailDto dto = new AcademicDetailDto();
 
         dto.setId(academic.getId());

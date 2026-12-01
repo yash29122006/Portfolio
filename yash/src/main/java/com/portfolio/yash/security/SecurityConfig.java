@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import jakarta.servlet.DispatcherType;
 
 import java.util.List;
 
@@ -74,6 +75,12 @@ public class SecurityConfig {
                 .requestCache(cache -> cache.disable())
 
                 .authorizeHttpRequests(auth -> auth
+
+                        // Allow internal error dispatches
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        // Allow CORS preflight
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // Public endpoints
                         .requestMatchers(

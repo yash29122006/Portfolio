@@ -72,37 +72,28 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                HttpMethod.OPTIONS, "/**"
-                        ).permitAll()
-                        // Health check
-                        .requestMatchers("/health").permitAll()
-                        // Authentication
-                        .requestMatchers(
-                                "/api/auth/**"
-                        ).permitAll()
 
-                        // Swagger
+                        // Allow health check
+                        .requestMatchers("/health").permitAll()
+
+                        // Allow authentication endpoints
+                        .requestMatchers("/api/auth/**").permitAll()
+
+                        // Allow Swagger
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-                        // Public portfolio APIs
-                        .requestMatchers(
-                                "/api/public/**"
-                        ).permitAll()
+                        // Allow ALL public portfolio endpoints
+                        .requestMatchers("/api/public/**").permitAll()
 
-                        // Public contact submission
-                        .requestMatchers(
-                                "/api/contact"
-                        ).permitAll()
+                        // Allow contact form
+                        .requestMatchers("/api/contact").permitAll()
 
-                        // Everything under admin requires ADMIN role
-                        .requestMatchers(
-                                "/api/admin/**"
-                        ).hasRole("ADMIN")
+                        // Admin endpoints
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // Everything else requires authentication
                         .anyRequest().authenticated()
@@ -127,7 +118,6 @@ public class SecurityConfig {
         configuration.setAllowedOriginPatterns(
                 List.of(
                         "http://localhost:4200",
-                        "https://portfolio-p2plearn.vercel.app",
                         "https://*.vercel.app"
                 )
         );

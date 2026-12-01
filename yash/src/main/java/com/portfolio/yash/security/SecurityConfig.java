@@ -71,31 +71,28 @@ public class SecurityConfig {
                         )
                 )
 
+                .requestCache(cache -> cache.disable())
+
                 .authorizeHttpRequests(auth -> auth
 
-                        // Allow health check
-                        .requestMatchers("/health").permitAll()
-
-                        // Allow authentication endpoints
-                        .requestMatchers("/api/auth/**").permitAll()
-
-                        // Allow Swagger
+                        // Public endpoints
                         .requestMatchers(
+                                "/api/public/**",
+                                "/api/auth/**",
+                                "/api/contact",
+                                "/health",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
 
-                        // Allow ALL public portfolio endpoints
-                        .requestMatchers("/api/public/**").permitAll()
-
-                        // Allow contact form
-                        .requestMatchers("/api/contact").permitAll()
+                        // Allow CORS preflight
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // Admin endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                        // Everything else requires authentication
+                        // All remaining endpoints require authentication
                         .anyRequest().authenticated()
                 )
 

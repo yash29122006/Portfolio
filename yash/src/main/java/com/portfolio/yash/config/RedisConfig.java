@@ -15,6 +15,8 @@ import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializ
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+
 @Configuration
 public class RedisConfig {
 
@@ -22,50 +24,82 @@ public class RedisConfig {
     public CacheManager cacheManager(
             RedisConnectionFactory connectionFactory) {
 
+        // Allow application classes and standard Java collection types.
+        BasicPolymorphicTypeValidator typeValidator =
+                BasicPolymorphicTypeValidator.builder()
+                        .allowIfSubType("com.portfolio.yash.")
+                        .allowIfSubType("java.util.")
+                        .build();
+
+        // Configure Redis JSON serializer with type information.
+        GenericJacksonJsonRedisSerializer serializer =
+                GenericJacksonJsonRedisSerializer.create(
+                        builder -> builder.enableDefaultTyping(typeValidator)
+                );
+
         RedisCacheConfiguration defaultConfig =
                 RedisCacheConfiguration.defaultCacheConfig()
                         .entryTtl(Duration.ofMinutes(30))
                         .disableCachingNullValues()
                         .serializeKeysWith(
                                 RedisSerializationContext.SerializationPair
-                                        .fromSerializer(new StringRedisSerializer()))
+                                        .fromSerializer(
+                                                new StringRedisSerializer()
+                                        )
+                        )
                         .serializeValuesWith(
                                 RedisSerializationContext.SerializationPair
-                                        .fromSerializer(
-                                                GenericJacksonJsonRedisSerializer.create(
-                                                        builder -> {}
-                                                )
-                                        ));
+                                        .fromSerializer(serializer)
+                        );
 
+        // Individual cache configurations.
         Map<String, RedisCacheConfiguration> cacheConfigurations =
                 new HashMap<>();
 
-        cacheConfigurations.put("projects",
-                defaultConfig.entryTtl(Duration.ofMinutes(30)));
+        cacheConfigurations.put(
+                "projects",
+                defaultConfig.entryTtl(Duration.ofMinutes(30))
+        );
 
-        cacheConfigurations.put("skills",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "skills",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("experience",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "experience",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("education",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "education",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("certifications",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "certifications",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("portfolio",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "portfolio",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("socialLinks",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "socialLinks",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("achievements",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "achievements",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
-        cacheConfigurations.put("academicDetails",
-                defaultConfig.entryTtl(Duration.ofHours(1)));
+        cacheConfigurations.put(
+                "academicDetails",
+                defaultConfig.entryTtl(Duration.ofHours(1))
+        );
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(defaultConfig)

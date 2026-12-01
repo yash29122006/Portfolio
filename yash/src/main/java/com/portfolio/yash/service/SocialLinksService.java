@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -23,7 +25,10 @@ public class SocialLinksService {
 
         SocialLinks links = repository.findFirstByOrderByIdAsc()
                 .orElseThrow(() ->
-                        new RuntimeException("Social links not found"));
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Social links not found"
+                        ));
 
         return toDto(links);
     }
